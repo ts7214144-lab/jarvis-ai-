@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS AI</title>
+<style>
+body {
+  background: #020914;
+  color: #00d9ff;
+  font-family: Arial;
+  text-align: center;
+  padding: 20px;
+}
+h1 {
+  letter-spacing: 8px;
+  text-shadow: 0 0 15px #00d9ff;
+}
+.orb {
+  width: 220px;
+  height: 220px;
+  border: 3px solid #00d9ff;
+  border-radius: 50%;
+  margin: 50px auto;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 35px #00d9ff;
+}
+.core {
+  width: 120px;
+  height: 120px;
+  border: 5px double #00d9ff;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 40px;
+}
+button {
+  background: #00364b;
+  color: #00e5ff;
+  border: 1px solid #00d9ff;
+  padding: 15px;
+  margin: 8px;
+  border-radius: 10px;
+  font-size: 17px;
+}
+#reply {
+  color: white;
+  margin-top: 30px;
+}
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S</h1>
+<p>PERSONAL AI SYSTEM</p>
+
+<div class="orb">
+  <div class="core">J</div>
+</div>
+
+<p id="status">SYSTEM ONLINE</p>
+
+<button onclick="startJarvis()">🎙️ TALK TO JARVIS</button>
+<button onclick="stopJarvis()">STOP</button>
+
+<div id="reply">Hello! I am JARVIS.</div>
+
+<script>
+let recognition;
+
+function speak(message) {
+  document.getElementById("reply").innerText = message;
+  let voice = new SpeechSynthesisUtterance(message);
+  voice.lang = "en-IN";
+  speechSynthesis.cancel();
+  speechSynthesis.speak(voice);
+}
+
+function startJarvis() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    speak("Voice recognition is not supported.");
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-IN";
+
+  recognition.onstart = () => {
+    document.getElementById("status").innerText = "LISTENING...";
+  };
+
+  recognition.onresult = (event) => {
+    let command =
+      event.results[0][0].transcript.toLowerCase();
+
+    if (command.includes("hello")) {
+      speak("Hello sir. JARVIS is ready.");
+    }
+    else if (command.includes("time")) {
+      speak("The time is " + new Date().toLocaleTimeString());
+    }
+    else if (command.includes("date")) {
+      speak("Today's date is " + new Date().toLocaleDateString());
+    }
+    else if (command.includes("how are you")) {
+      speak("All systems are working perfectly.");
+    }
+    else if (command.includes("open youtube")) {
+      speak("Opening YouTube.");
+      setTimeout(() => {
+        window.location.href = "https://m.youtube.com";
+      }, 1000);
+    }
+    else if (command.includes("open google")) {
+      speak("Opening Google.");
+      setTimeout(() => {
+        window.location.href = "https://google.com";
+      }, 1000);
+    }
+    else {
+      speak("Sorry sir. I don't know that command yet.");
+    }
+
+    document.getElementById("status").innerText = "SYSTEM ONLINE";
+  };
+
+  recognition.onerror = () => {
+    document.getElementById("status").innerText = "VOICE ERROR";
+  };
+
+  recognition.onend = () => {
+    document.getElementById("status").innerText = "SYSTEM ONLINE";
+  };
+
+  recognition.start();
+}
+
+function stopJarvis() {
+  if (recognition) recognition.stop();
+  speechSynthesis.cancel();
+  document.getElementById("status").innerText = "SYSTEM STANDBY";
+}
+</script>
+</body>
+</html>
